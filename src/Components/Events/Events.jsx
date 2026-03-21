@@ -21,7 +21,7 @@ const Events = () => {
         setError(null);
         
         const category = activeCategory === 'All' ? "" : activeCategory;
-        const url = `${import.meta.env.VITE_BACKEND_API_URL}events/all?category=${category}`;
+        const url = `${import.meta.env.VITE_BACKEND_API_URL}events/all`;
         
         console.log("Fetching from URL:", url);
         

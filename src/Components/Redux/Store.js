@@ -3,10 +3,12 @@ import userReducer from "./UserSlice";  // Adjust path
 import themeReducer from "./themeSlice";
 import { persistReducer, persistStore } from "redux-persist";
 import storage from "redux-persist/lib/storage";
+import adminReducer from "./adminSlice";
 
 const rootReducer = combineReducers({
   user: userReducer,   // `user` state will now be stored at `state.user`
   theme: themeReducer,
+  admin: adminReducer, 
 });
 
 const persistConfig = {

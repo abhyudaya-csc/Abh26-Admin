@@ -1,14 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setUser } from "../Redux/UserSlice";
 
 function Otp({ props, onClose }) {
-  const { fullName, setVerified } = props;
+  const { phoneNumber, setVerified } = props;
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const inputRefs = useRef([]);
-
+  const navigate = useNavigate();
+  const dispatch=useDispatch()
   // Set up timer
   useEffect(() => {
     if (timer > 0) {
@@ -34,7 +38,7 @@ function Otp({ props, onClose }) {
     setOtp(newOtp);
     
     // Auto-focus next input if value is entered
-    if (value && index < 5) {
+    if (value && index < 3) {
       inputRefs.current[index + 1].focus();
     }
   };
@@ -48,38 +52,38 @@ function Otp({ props, onClose }) {
 
   // Handle OTP verification
   const verifyOtp = async () => {
-    const otpString = otp.join("");
-    if (otpString.length !== 4) {
-      toast.error("Please enter all 6 digits");
-      return;
-    }
+  const otpString = otp.join("");
 
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_BACKEND_API_URL}admin/verify-email`,
-        { 
-          fullName, 
-          otp: otpString 
-        },
-        {
-          withCredentials: true,
-        }
-      );
-      
-      toast.success("Email verified successfully!");
-      setVerified(true);
-      onClose();
-    } catch (err) {
-      toast.error(err.response?.data?.errorMessage || "Invalid OTP");
-    }
-  };
+  if (otpString.length !== 4) {
+    toast.error("Please enter all 4 digits");
+    return;
+  }
 
+  try {
+    const res = await axios.post(
+      `${import.meta.env.VITE_BACKEND_API_URL}admin/verify-email`,
+      { phoneNumber, otp: otpString },
+      { withCredentials: true }
+    ); 
+    dispatch(setUser(res.data.data.admin)); 
+    toast.success("Verification successful!");
+
+    setVerified(true);
+
+    navigate("/payment");
+
+    onClose();
+
+  } catch (err) {
+    toast.error(err.response?.data?.errorMessage || "Invalid OTP");
+  }
+};
   // Handle OTP resend
   const resendOtp = async () => {
     try {
       const res = await axios.post(
-        `${import.meta.env.VITE_BACKEND_API_URL}admin/send-email`,
-        { fullName },
+        `${import.meta.env.VITE_BACKEND_API_URL}admin/auth`,
+        { phoneNumber },
         {
           withCredentials: true,
         }
@@ -121,6 +125,7 @@ function Otp({ props, onClose }) {
         
         <div className="flex flex-col gap-3">
           <button
+          type="button"
             onClick={verifyOtp}
             className="w-full p-2 rounded-lg bg-gradient-to-r from-pink-500 to-purple-500 text-white font-semibold hover:from-pink-600 hover:to-purple-600 transition cursor-pointer"
           >
@@ -129,6 +134,7 @@ function Otp({ props, onClose }) {
           
           {canResend ? (
             <button
+            type="button"
               onClick={resendOtp}
               className="w-full p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 transition"
             >

@@ -3,9 +3,9 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 const EventRegPopUp = ({ isOpen, onClose, onSuccess, event }) => {
-  const user = useSelector((state) => state.user);
+  const { user } = useSelector((state) => state.user);
   const navigate = useNavigate();
-  const [name] = useState(user.fullName || "");
+  const [name] = useState(user?.fullName || "");
 
   useEffect(() => {
     if (!user) {

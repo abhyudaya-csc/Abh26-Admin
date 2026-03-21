@@ -1,11 +1,30 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { REHYDRATE } from "redux-persist";
 
 const userSlice = createSlice({
   name: "user",
-  initialState: null, // Store user object directly
+  initialState: {
+    user: null,
+    isLoading: true, // 🔥 IMPORTANT
+  },
   reducers: {
-    setUser: (state, action) => action.payload, // Store user directly
-    logout: () => null, // Reset state on logout
+    setUser: (state, action) => {
+      state.user = action.payload;
+      state.isLoading = false;
+    },
+    logout: (state) => {
+      state.user = null;
+      state.isLoading = false;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(REHYDRATE, (state, action) => {
+      if (action.key !== "root") return;
+
+      const persistedUser = action.payload?.user?.user;
+      state.user = persistedUser ?? null;
+      state.isLoading = false;
+    });
   },
 });
 

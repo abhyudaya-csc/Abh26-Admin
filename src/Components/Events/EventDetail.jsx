@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import EventRegPopUp from './EventRegPopUp';
-import { useSelector } from 'react-redux';
 
 const EventDetail = () => {
   const { id } = useParams();
@@ -12,9 +11,6 @@ const EventDetail = () => {
   const [isEventRegPopUpOpen, setIsEventRegPopUpOpen] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
   
-  const user = useSelector(state=>state.user);
-  const navigate = useNavigate();
-
   useEffect(() => {
     let isMounted = true;
 

@@ -5,34 +5,33 @@ import {
   FaUserGraduate,
   FaBars,
   FaTimes,
-  FaUser,
-  FaHome
+  FaHome,
+  FaUserShield,
+  FaTrophy,
 } from "react-icons/fa";
-import { GoSponsorTiers } from "react-icons/go";
-import { IoMdPhotos } from "react-icons/io";
 import { MdContactMail } from "react-icons/md";
-import { RiTeamFill } from "react-icons/ri";
 import AbhLogo from "../assets/Logo-images/Abhyudaya.png";
 
 const Sidebar = () => {
-  const location = useLocation(); // Get current route
+  const location = useLocation();
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth >= 768);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const sidebarRef = useRef(null);
-  const [active, setActive] = useState(location.pathname); // Store active tab
+  const [active, setActive] = useState(location.pathname);
   const [hoveredItem, setHoveredItem] = useState(null);
 
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 768;
       setIsMobile(mobile);
-      setIsSidebarOpen(!mobile); 
+      setIsSidebarOpen(!mobile);
 
       if (sidebarRef.current) {
         const width = sidebarRef.current.offsetWidth;
         document.documentElement.style.setProperty(
           "--sidebar-width",
-          mobile ? "0px" : `${width}px`
+          mobile ? "0px" : `${width}px`,
         );
       }
     };
@@ -44,17 +43,48 @@ const Sidebar = () => {
   }, []);
 
   useEffect(() => {
-    setActive(location.pathname); // Update active tab on route change
+    setActive(location.pathname);
   }, [location.pathname]);
 
+  // 🔥 UPDATED NAV ITEMS
   const navItems = [
-    { id: "home", icon: <FaHome size={20} color="white"/>, label: "home", path: "/home" },
-   
-    { id: "event", icon: <FaCalendarCheck size={20} color="white"/>, label: "Event", path: "/events" },
-    { id: "sponsors", icon: <GoSponsorTiers size={25} color="white"/>, label: "Our Sponsors", path: "/Sponsors" },
-    { id: "campus-ambassador", icon: <FaUserGraduate size={20} color="white"/>, label: "Campus Ambassador", path: "/campus-ambassador" },
-    { id: "payment", icon: <MdContactMail size={20} color="white"/>, label: "Payment Admin", path: "/payment" },
-    { id: "team", icon: <RiTeamFill size={20} color="white"/>, label: "About us", path: "/about" },
+    {
+      id: "home",
+      icon: <FaHome size={20} color="white" />,
+      label: "Home",
+      path: "/",
+    },
+    {
+      id: "event",
+      icon: <FaCalendarCheck size={20} color="white" />,
+      label: "Events",
+      path: "/events",
+    },
+
+    {
+      id: "payment",
+      icon: <MdContactMail size={20} color="white" />,
+      label: "Payment Admin",
+      path: "/payment",
+    },
+    {
+      id: "ca-requests",
+      icon: <FaUserShield size={20} color="white" />,
+      label: "CA Requests",
+      path: "/admin/ca-requests",
+    },
+    {
+      id: "ambassadors",
+      icon: <FaUserGraduate size={20} color="white" />,
+      label: "Ambassadors",
+      path: "/admin/ambassadors",
+    },
+    {
+      id: "leaderboard",
+      icon: <FaTrophy size={20} color="white" />,
+      label: "Leaderboard",
+      path: "/leaderboard",
+    },
   ];
 
   const toggleSidebar = () => {
@@ -63,19 +93,18 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Hamburger Icon */}
+      {/* Hamburger */}
       <button
-        className="hamburger-btn fixed top-4 left-4 md:hidden z-50 bg-gray-800 text-white p-2 rounded-md shadow-lg"
+        className="fixed top-4 left-4 md:hidden z-50 bg-gray-800 text-white p-2 rounded-md"
         onClick={toggleSidebar}
-        aria-label="Toggle navigation menu"
       >
         {isSidebarOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
       </button>
 
-      {/* Overlay for mobile */}
+      {/* Overlay */}
       {isMobile && isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-[rgba(0,0,0,0.4)] z-30 transition-opacity duration-300"
+          className="fixed inset-0 bg-black/40 z-30"
           onClick={toggleSidebar}
         />
       )}
@@ -83,18 +112,18 @@ const Sidebar = () => {
       {/* Sidebar */}
       <div
         ref={sidebarRef}
-        className={`sidebar overflow-y-auto fixed top-0 left-0 h-screen bg-gray-900 z-40 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 h-screen bg-gray-900 z-40 transition-all duration-300 ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } ${isMobile ? "w-64" : "w-20 md:translate-x-0"}`}
       >
-        {/* Logo/Brand area */}
+        {/* Logo */}
         <div className="flex justify-center items-center h-16 border-b border-gray-700">
           <Link to="/">
-            <img src={AbhLogo} onClick={()=> toggleSidebar()} alt="Abh-Logo" width={40} height={40} />
+            <img src={AbhLogo} alt="Logo" width={40} onClick={toggleSidebar} />
           </Link>
         </div>
 
-        {/* Navigation items */}
+        {/* Nav */}
         <nav className="mt-8">
           <ul className="space-y-5">
             {navItems.map((item) => (
@@ -107,19 +136,19 @@ const Sidebar = () => {
                   }}
                   onMouseEnter={() => !isMobile && setHoveredItem(item.id)}
                   onMouseLeave={() => !isMobile && setHoveredItem(null)}
-                  className={`flex items-center  ${
+                  className={`flex items-center ${
                     isMobile ? "px-4" : "justify-center"
-                  } py-3 rounded-lg transition-colors relative ${
+                  } py-3 rounded-lg transition ${
                     active === item.path
                       ? "bg-gray-700 text-white"
                       : "text-gray-300 hover:bg-gray-700 hover:text-white"
                   }`}
                 >
-                  <span className="text-current">{item.icon}</span>
+                  {item.icon}
 
-                  {isMobile ? (
-                    <span className="ml-4 text-sm text-gray-400">{item.label}</span>
-                  ) : null}
+                  {isMobile && (
+                    <span className="ml-4 text-sm">{item.label}</span>
+                  )}
                 </Link>
               </li>
             ))}
@@ -127,15 +156,16 @@ const Sidebar = () => {
         </nav>
       </div>
 
-      {/* Tooltips outside the sidebar component for non-mobile view */}
+      {/* Tooltip */}
       {!isMobile && hoveredItem && (
-        <div className="fixed z-50 left-20 flex backdrop-blur-sm bg-gray-800/20 text-gray-100 px-3 py-2 rounded-md shadow-lg text-sm whitespace-nowrap"
-             style={{ 
-               top: navItems.findIndex(item => item.id === hoveredItem) * 64 + 100,
-               transition: 'opacity 150ms ease-in-out',
-               opacity: 1
-             }}>
-          {navItems.find(item => item.id === hoveredItem)?.label}
+        <div
+          className="fixed z-50 left-20 bg-gray-800 text-white px-3 py-2 rounded text-sm"
+          style={{
+            top:
+              navItems.findIndex((item) => item.id === hoveredItem) * 64 + 100,
+          }}
+        >
+          {navItems.find((item) => item.id === hoveredItem)?.label}
         </div>
       )}
     </>
@@ -143,3 +173,4 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
+

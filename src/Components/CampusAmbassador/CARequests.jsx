@@ -53,7 +53,7 @@ export default function CARequests() {
             <tbody>
               {requests.map((user, index) => (
                 <tr
-                  key={user.ABH_ID}
+                  key={user.ABH_ID || `${user.fullName || "request"}-${index}`}
                   className={`border-t border-white/10 ${
                     index % 2 === 0 ? "bg-white/[0.02]" : "bg-white/[0.05]"
                   } hover:bg-indigo-500/10 transition-colors`}
@@ -76,15 +76,17 @@ export default function CARequests() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => dispatch(approveCA(user.ABH_ID))}
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-500 transition"
+                        onClick={() => user.ABH_ID && dispatch(approveCA(user.ABH_ID))}
+                        disabled={!user.ABH_ID}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Approve
                       </button>
 
                       <button
-                        onClick={() => dispatch(rejectCA(user.ABH_ID))}
-                        className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500 transition"
+                        onClick={() => user.ABH_ID && dispatch(rejectCA(user.ABH_ID))}
+                        disabled={!user.ABH_ID}
+                        className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Reject
                       </button>

@@ -63,27 +63,27 @@ const Footer = ({ isSidebarOpen }) => {
 
   const contacts = [
     {
-      name: "Aryan Singh",
+      name: "Shivam Rai",
       email: "abhyudaya.mmmut@gmail.com",
-      phone: "+91-9369756579",
-      role: "Cultural Secretary",
+      phone: "+91-9151603350",
+      role: "Convener",
     },
     {
-      name: "Arsh Singh",
+      name: "Richa Mishra",
       email: "abhyudaya.mmmut@gmail.com",
-      phone: "+91-7317439179",
-      role: "Sponsorship Head",
+      phone: "+91-7007035985",
+      role: "Co-Convener",
     },
     {
-      name: "Satish Kumar",
+      name: "Divyansh Gupta",
       email: "abhyudaya.mmmut@gmail.com",
-      phone: "+123 456 7897",
-      role: "Public Relations Head",
+      phone: "+91-8318883708",
+      role: "Design Lead",
     },
     {
-      name: "Pritish Tomar",
+      name: "Vivek Mani Tripathy",
       email: "abhyudaya.mmmut@gmail.com",
-      phone: "+919520405332",
+      phone: "+91-9341239691",
       role: "Technical Lead",
     },
   ];

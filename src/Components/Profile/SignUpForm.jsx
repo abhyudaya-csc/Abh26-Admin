@@ -2,8 +2,6 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useNavigate } from "react-router-dom";
-import {setUser} from "../Redux/UserSlice";
 import toast from "react-hot-toast";
 import api from "../../api/adminApi";
 import {
@@ -13,10 +11,6 @@ import {
   Rocket,
 } from "lucide-react";
 import Otp from "./Otp";
-import { useRef } from "react";
-
-import Abhyudaya from "../../assets/Logo-images/Abhyudaya.png";
-import { useDispatch } from "react-redux";
 
 const signUpSchema = z.object({
   fullName: z
@@ -40,13 +34,9 @@ function SignUpForm({ setIsSignUp }) {
   const [verified, setVerified] = useState(false);
 
   const [clicked, setClicked] = useState(false);
-  const [clickedForEmail, setClickedForEmail] = useState(false);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
-    formState: { errors },
     watch,
   } = useForm({
     resolver: zodResolver(signUpSchema),
@@ -66,8 +56,13 @@ const onSubmit = async (data) => {
     toast.success("OTP sent successfully");
 
   } catch (error) {
-    console.log(error);
-    toast.error("Authentication failed");
+    const backendMessage =
+      error?.response?.data?.message ||
+      error?.response?.data?.errorMessage ||
+      error?.message ||
+      "Authentication failed";
+    console.log("admin/auth failed:", error);
+    toast.error(backendMessage);
   } finally {
     setClicked(false);
   }

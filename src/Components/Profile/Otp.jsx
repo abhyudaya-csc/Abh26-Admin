@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setUser } from "../Redux/UserSlice";
+import api from "../../api/adminApi";
 
 function Otp({ props, onClose }) {
   const { phoneNumber, setVerified } = props;
@@ -60,11 +60,7 @@ function Otp({ props, onClose }) {
   }
 
   try {
-    const res = await axios.post(
-      `${import.meta.env.VITE_BACKEND_API_URL}admin/verify-email`,
-      { phoneNumber, otp: otpString },
-      { withCredentials: true }
-    ); 
+    const res = await api.post("admin/verify-email", { phoneNumber, otp: otpString });
     dispatch(setUser(res.data.data.admin)); 
     toast.success("Verification successful!");
 
@@ -75,25 +71,29 @@ function Otp({ props, onClose }) {
     onClose();
 
   } catch (err) {
-    toast.error(err.response?.data?.errorMessage || "Invalid OTP");
+    const backendMessage =
+      err?.response?.data?.message ||
+      err?.response?.data?.errorMessage ||
+      err?.message ||
+      "Invalid OTP";
+    toast.error(backendMessage);
   }
 };
   // Handle OTP resend
   const resendOtp = async () => {
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_BACKEND_API_URL}admin/auth`,
-        { phoneNumber },
-        {
-          withCredentials: true,
-        }
-      );
+      await api.post("admin/auth", { phoneNumber });
       
       setTimer(60);
       setCanResend(false);
       toast.success("OTP resent successfully");
     } catch (err) {
-      toast.error("Failed to resend OTP");
+      const backendMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errorMessage ||
+        err?.message ||
+        "Failed to resend OTP";
+      toast.error(backendMessage);
     }
   };
 

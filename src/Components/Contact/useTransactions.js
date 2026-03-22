@@ -1,6 +1,6 @@
 // src/components/AdminPanel/useTransactions.js
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../api/adminApi";
 
 const toEventsArray = (txn) => {
   if (Array.isArray(txn?.events)) {
@@ -48,10 +48,25 @@ const flattenUserEvents = (user, key, status) => {
   const source = user?.[key];
   if (!source) return [];
 
-  const groups = Array.isArray(source) ? [source] : Object.values(source);
-  const events = groups.flat().filter(Boolean);
+  // eventsPending/eventsPaid are often stored as maps/objects:
+  // { "<trxnId>": [event1, event2] }
+  // We must preserve the transaction key, otherwise payment update will 404.
+  if (!Array.isArray(source) && typeof source === "object") {
+    return Object.entries(source).map(([txnId, events], idx) =>
+      normalizeTransaction(
+        {
+          trxnId: txnId,
+          events: Array.isArray(events) ? events : [events].filter(Boolean),
+          status,
+        },
+        user,
+        status,
+        idx
+      )
+    );
+  }
 
-  return events.map((event, idx) => normalizeTransaction(event, user, status, idx));
+  return source.map((txn, idx) => normalizeTransaction(txn, user, status, idx));
 };
 
 const extractTransactionsFromResponse = (responseData) => {
@@ -99,12 +114,9 @@ const useTransactions = (search, filterStatus, selectedDate) => {
         setLoading(true);
         setError(null);
 
-        const url = `${import.meta.env.VITE_BACKEND_API_URL}admin/transactions`;
-        console.log("Fetching from URL:", url);
+        console.log("Fetching from URL:", `${import.meta.env.VITE_BACKEND_API_URL}admin/users-events`);
 
-        const response = await axios.get(url, {
-          withCredentials: true
-        });
+        const response = await api.get("admin/users-events");
     
         if (isMounted) {
           const normalizedTransactions = extractTransactionsFromResponse(response.data);
@@ -171,10 +183,7 @@ const useTransactions = (search, filterStatus, selectedDate) => {
     try {
       // Call API to update transaction status
       console.log(ABH_ID, trxnId)
-      const url = `${import.meta.env.VITE_BACKEND_API_URL}admin/payment`;
-      await axios.post(url, { trxnId, ABH_ID }, {
-        withCredentials: true
-      });
+      await api.post("admin/payment", { trxnId, ABH_ID });
 
       // Update local state
       const updatedTransactions = transactions.map((txn) =>
@@ -191,7 +200,12 @@ const useTransactions = (search, filterStatus, selectedDate) => {
       );
     } catch (err) {
       console.error("Error updating transaction status:", err);
-      setError("Failed to update transaction status");
+      const backendMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errorMessage ||
+        err?.message ||
+        "Failed to update transaction status";
+      setError(backendMessage);
     }
   };
 
@@ -200,10 +214,7 @@ const useTransactions = (search, filterStatus, selectedDate) => {
     try {
       // Call API to update transaction status
       console.log(ABH_ID, trxnId)
-      const url = `${import.meta.env.VITE_BACKEND_API_URL}admin/pay-delete`;
-      await axios.post(url, { trxnId, ABH_ID }, {
-        withCredentials: true
-      });
+      await api.post("admin/pay-delete", { trxnId, ABH_ID });
 
       // Update local state
       const updatedTransactions = transactions.map((txn) =>
@@ -220,7 +231,12 @@ const useTransactions = (search, filterStatus, selectedDate) => {
       );
     } catch (err) {
       console.error("Error updating transaction status:", err);
-      setError("Failed to update transaction status");
+      const backendMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errorMessage ||
+        err?.message ||
+        "Failed to update transaction status";
+      setError(backendMessage);
     }
   };
 

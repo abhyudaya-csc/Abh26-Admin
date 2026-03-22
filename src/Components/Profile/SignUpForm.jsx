@@ -2,10 +2,10 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {setUser} from "../Redux/UserSlice";
 import toast from "react-hot-toast";
+import api from "../../api/adminApi";
 import {
   Calendar,
   Phone,
@@ -59,11 +59,7 @@ const onSubmit = async (data) => {
     if(verified) return
     setClicked(true);
 
-    await axios.post(
-      `${import.meta.env.VITE_BACKEND_API_URL}admin/auth`,
-      data,
-      { withCredentials: true }
-    );
+    await api.post("admin/auth", data);
 
     setIsOTPOpen(true);   // ⭐ open OTP modal
     console.log("Form submitted again");
@@ -183,7 +179,8 @@ const handleFormError = (errors) => {
       <div className="relative">
         <Calendar className="absolute left-3 top-3 h-5 w-5 text-white/60" />
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
           {...register("year")}
           placeholder="Year - 1, 2,3, 4"
           className="w-full px-10 py-2 bg-white/10 hover:shadow-md border border-white/20 rounded-lg text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
@@ -193,7 +190,8 @@ const handleFormError = (errors) => {
       <div className="relative">
         <Rocket className="absolute left-3 top-3 h-5 w-5 text-white/60" />
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
           {...register("rollNumber")}
           placeholder="Roll Number"
           className="w-full px-10 py-2 bg-white/10 hover:shadow-md border border-white/20 rounded-lg text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
@@ -201,7 +199,7 @@ const handleFormError = (errors) => {
       </div>
 
       <button
-        // type="button"
+        type="submit"
         disabled={clicked}
         className={`cursor-pointer w-full p-2 rounded-lg text-white transition-all 
           
